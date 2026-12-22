@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<title>Bengkel Bebas</title>
+<meta name="claude:search" content="Bengkel Bebas is a 3D car modification sandbox game for phones and computers. Everything is unlocked: change wheels, tires, stance, bodykit, lights, paint and engine parts on a family MPV in an Indonesian-style garage with a 360 camera, run it on a dyno, then drive and drift in a night parking lot and take photos. Also: car tuning game, modif mobil, car customizer.">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<link href="https://fonts.googleapis.com/css2?family=Sofia+Sans+Extra+Condensed:wght@700;900&family=Sofia+Sans:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--teal:#0f4643;--ink:#13302e;--cream:#f8efd9;--sand:#e9dcbb;--red:#cf3a26;--yel:#f0b323;--disp:"Sofia Sans Extra Condensed",Impact,sans-serif;color-scheme:light}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#102422;color:var(--ink);font:16px/1.4 "Sofia Sans",system-ui,sans-serif;touch-action:none;user-select:none;-webkit-user-select:none;overscroll-behavior:none}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;border-radius:8px;min-height:44px;padding:0 14px;background:var(--sand);font-weight:600}
+button:focus-visible,input:focus-visible{outline:3px solid var(--yel);outline-offset:2px}
+[hidden]{display:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+#c{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+#load{position:fixed;inset:0;z-index:9;background:var(--red);color:var(--cream);display:grid;place-content:center;text-align:center;transition:opacity .4s}
+#load h1{font:900 76px/.9 var(--disp);margin:0}#load p{margin:14px 24px 0;max-width:32ch}
+#top{position:fixed;inset:0 0 auto;padding:10px 12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none}#top>*{pointer-events:auto}
+#top h1{font:900 30px/1 var(--disp);color:var(--cream);margin:0 auto 0 2px;white-space:nowrap;overflow:hidden;text-shadow:0 1px 8px #0008}
+.ic{width:44px;padding:0;background:#0d2e2ccc;color:var(--cream);display:grid;place-items:center}.ic svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}.ic:disabled{opacity:.35}
+#modes{display:flex;background:#0d2e2ccc;border-radius:10px;padding:3px;gap:2px}#modes button{background:none;color:var(--cream);min-height:40px}#modes button[aria-pressed=true]{background:var(--yel);color:var(--ink)}
+@media(max-width:620px){#top h1{flex:1}#modes{order:9;width:100%}#modes button{flex:1}}
+</style>
+<canvas id="c" aria-label="3D view of your car. Drag to look around."></canvas>
+<div id="load"><h1>Bengkel<br>Bebas</h1><p id="lmsg">Opening the garage…</p></div>
+<header id="top"><h1>Bengkel Bebas</h1>
+<div id="modes"><button data-m="garage" aria-pressed="true">Garage</button><button data-m="dyno" aria-pressed="false">Dyno</button><button data-m="drive" aria-pressed="false">Test lot</button></div>
+<button class="ic" id="undo" aria-label="Undo"><svg viewBox="0 0 24 24"><path d="M9 14 4 9l5-5M4 9h10a6 6 0 0 1 0 12h-3"/></svg></button>
+<button class="ic" id="snap" aria-label="Photo mode"><svg viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+<button class="ic" id="gear" aria-label="Settings"><svg viewBox="0 0 24 24"><path d="M4 7h10M18 7h2M4 17h2M10 17h10"/><circle cx="16" cy="7" r="2"/><circle cx="8" cy="17" r="2"/></svg></button></header>
+<style>
+#sheet{position:fixed;left:0;right:0;bottom:0;height:min(43vh,400px);background:var(--cream);display:flex;flex-direction:column;border-radius:16px 16px 0 0;overflow:hidden}
+#stats{display:grid;grid-template-columns:repeat(4,1fr);background:var(--teal);color:var(--cream);padding:7px 12px 6px;text-align:center;font-size:13px;line-height:1.15}#stats b{display:block;font:900 25px/1 var(--disp)}
+#tabs{display:flex;overflow-x:auto;touch-action:pan-x;scrollbar-width:none;flex:none;border-bottom:2px solid var(--sand);padding:0 6px}#tabs button{background:none;flex:none;border-radius:0;padding:0 12px;font-weight:700;border-bottom:3px solid transparent;margin-bottom:-2px}#tabs button[aria-selected=true]{color:var(--red);border-color:var(--red)}
+#opts{overflow-y:auto;touch-action:pan-y;padding:10px 14px 22px;flex:1;overscroll-behavior:contain}
+.g{margin-bottom:14px}.g h3{margin:0 0 6px;font-size:15px;display:flex;justify-content:space-between;font-weight:700}.g h3 output{font-weight:600}
+.row{display:flex;gap:7px;flex-wrap:wrap}.row button{border:2px solid transparent}.row button[aria-pressed=true]{background:var(--teal);color:var(--cream)}
+.row .sw{width:44px;padding:0;border-radius:50%;border:3px solid var(--cream);box-shadow:0 0 0 1px #0003}.row .sw[aria-pressed=true]{box-shadow:0 0 0 3px var(--red)}
+.row .rim{height:76px;width:74px;padding:4px 0;font-size:13px;display:grid;justify-items:center;align-content:center}.rim svg{width:40px;height:40px}
+.row label.sw{overflow:hidden;position:relative;height:44px;background:conic-gradient(red,#ff0,lime,cyan,blue,magenta,red);cursor:pointer}.row label.sw input{position:absolute;inset:0;opacity:0;width:100%;height:100%}
+.h{font-size:14px;margin:6px 0 0;color:#4c5f55}
+input[type=range]{width:100%;height:34px;margin:0;accent-color:var(--red);touch-action:pan-y}
+input[type=text]{height:44px;border:2px solid var(--teal);border-radius:8px;background:#fff;padding:0 12px;font-weight:700;width:100%;text-transform:uppercase;user-select:text;-webkit-user-select:text}
+.pre{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.pre button{text-align:left;padding:9px 12px;line-height:1.2;height:auto}.pre b{display:block;font:900 23px/1 var(--disp)}.pre span{font-size:13px;font-weight:400}.pre button::before{content:"";float:right;width:22px;height:22px;border-radius:50%;background:var(--k);box-shadow:0 0 0 1px #0003}
+#dy{padding:10px 14px 0;flex:none}#dy .bar{display:flex;gap:10px;align-items:center}#run{background:var(--red);color:#fff;font-weight:700;flex:none}#run:disabled{opacity:.6}#dres{font-size:14px}#chart{width:100%;height:150px;display:block}
+@media(min-width:760px),(orientation:landscape){#sheet{left:auto;top:64px;right:12px;bottom:12px;width:min(370px,44vw);height:auto;border-radius:14px}}
+@media(orientation:landscape) and (max-height:480px){#sheet{top:58px;bottom:6px;right:6px}#stats b{font-size:21px}#chart{height:100px}}
+</style>
+<section id="sheet"><div id="stats"></div><div id="dy" hidden><canvas id="chart" aria-label="Power and torque chart"></canvas><div class="bar"><button id="run">Run dyno</button><span id="dres">Run it, change a part, then run again to compare.</span></div></div><nav id="tabs" role="tablist"></nav><div id="opts"></div></section>
+<style>
+#hud{position:fixed;inset:0;pointer-events:none;color:var(--cream)}#hud button,#pad{pointer-events:auto;touch-action:none}
+#spd{position:absolute;top:112px;left:16px;text-shadow:0 1px 8px #000a}#spd b{font:900 66px/.85 var(--disp)}#spd span{font-weight:600}#rev{height:7px;width:150px;background:#0007;border-radius:4px;margin-top:8px;overflow:hidden}#rev i{display:block;height:100%;width:100%;background:var(--yel);transform-origin:0 0}
+#drift{position:absolute;top:112px;right:16px;text-align:right;text-shadow:0 1px 8px #000a}#drift b{display:block;font:900 40px/1 var(--disp);color:var(--yel)}
+#pad{position:absolute;left:18px;bottom:28px;width:min(44vw,200px);height:96px;border-radius:48px;background:#0d2e2c99;border:2px solid #f8efd955}#knob{position:absolute;width:76px;height:76px;top:8px;left:50%;margin-left:-38px;border-radius:50%;background:var(--cream);color:var(--ink);display:grid;place-items:center;font-size:13px;font-weight:700}
+#ped{position:absolute;right:14px;bottom:22px;display:grid;grid-template-columns:72px 78px;gap:10px;align-items:end}#ped button{background:#0d2e2cb3;color:var(--cream);border:2px solid #f8efd955;height:72px;padding:0}#ped .on{background:var(--yel);color:var(--ink)}#gas{height:128px!important;grid-column:2;grid-row:1/3}#hb{height:50px!important;font-size:13.5px}
+#side{position:absolute;right:14px;top:206px;display:grid;gap:8px}
+#here{position:absolute;left:50%;top:38%;transform:translateX(-50%);background:var(--red);color:#fff;white-space:nowrap}
+#toast{position:fixed;left:50%;top:24%;transform:translate(-50%,-8px);background:var(--red);color:#fff;padding:9px 16px;border-radius:8px;font-weight:700;opacity:0;transition:.2s;pointer-events:none;text-align:center;max-width:86vw;z-index:4}#toast.on{opacity:1;transform:translate(-50%,0)}
+#pm{position:fixed;left:0;right:0;bottom:22px;display:flex;justify-content:center;gap:10px}#pm button{background:var(--cream)}#pm #save{background:var(--red);color:#fff}
+#set{position:fixed;inset:0;background:#0008;display:grid;place-items:center;z-index:5;padding:16px}#set>div{background:var(--cream);border-radius:14px;padding:18px;width:min(380px,100%)}#set h2{font:900 32px/1 var(--disp);margin:0 0 14px}
+@media(max-height:480px){#spd{top:66px}#drift{top:66px}#side{top:148px;right:16px;grid-auto-flow:column}#pad{bottom:16px}#ped{bottom:12px}}
+@media(min-width:621px){#spd,#drift{top:76px}#side{top:172px}}
+</style>
+<section id="hud" hidden><div id="spd"><b id="kmh">0</b> <span>km/h · <span id="gr">1</span></span><div id="rev"><i></i></div></div><div id="drift"><span>Drift</span><b id="ds">0</b><span id="db"></span></div>
+<div id="side"><button class="ic" id="cam" aria-label="Change camera"><svg viewBox="0 0 24 24"><path d="M3 8h12v9H3zM15 11l6-3v9l-6-3"/></svg></button><button class="ic" id="rst" aria-label="Back to start"><svg viewBox="0 0 24 24"><path d="M4 5v5h5M5 10a8 8 0 1 1-1 5"/></svg></button></div>
+<button id="here" hidden>Take a photo here</button>
+<div id="pad" aria-label="Steering"><div id="knob">Steer</div></div><div id="ped"><button id="hb">Handbrake</button><button id="gas">Gas</button><button id="brk">Brake</button></div></section>
+<div id="pm" hidden><button id="pback">Back</button><button id="phead">Lights</button><button id="save" hidden>Save photo</button></div>
+<div id="toast" role="status"></div>
+<div id="set" hidden><div role="dialog" aria-labelledby="sth"><h2 id="sth">Settings</h2><div class="g"><h3>Graphics</h3><div class="row" id="ql"><button data-q="low">Low</button><button data-q="high">High</button></div><p class="h">Choose Low if the game stutters or your phone gets hot.</p></div><div class="g"><h3>Sound</h3><div class="row" id="snd"><button data-s="1">On</button><button data-s="0">Off</button></div></div><button id="setx" style="width:100%;background:var(--teal);color:var(--cream)">Done</button></div></div>
+<script>addEventListener('error',e=>{const l=document.getElementById('lmsg');if(l&&!window.__ok)l.textContent='The game could not start. Check your connection and reload. '+(e.message||'')},true)</script>
+<script type="module" src="game.js"></script>
+</body></html>
