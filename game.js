@@ -208,7 +208,7 @@ $('#modes').onclick=e=>{const m=e.target.dataset.m;if(m){audio();setMode(m)}};
 /* ---------- photo ---------- */
 let dl=null;if(!window.claude)dl={save:async({filename,data})=>{const f=new File([data],filename,{type:'image/jpeg'});if(navigator.canShare?.({files:[f]}))return navigator.share({files:[f]});const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),9000)}};
 window.claude?.use?.('downloads').then(d=>{dl=d;$('#save').hidden=!d}).catch(()=>{});
-function openPhoto(){photo=true;hush();for(const k in inp)inp[k]=0;$('#top').hidden=$('#sheet').hidden=$('#hud').hidden=true;$('#pm').hidden=false;$('#save').hidden=!dl;want.az=.7;want.el=.14;want.d=1;want.tx=0;want.ty=.7;Object.assign(view,want);size();toast(dl?'Drag to frame your shot':'Drag to frame, then take a screenshot')}
+function openPhoto(){photo=true;hush();for(const k in inp)inp[k]=0;$('#top').hidden=$('#sheet').hidden=$('#hud').hidden=true;$('#pm').hidden=false;$('#save').hidden=!dl;want.az=.7;want.el=.14;want.d=innerWidth>innerHeight?1.35:1.05;want.tx=0;want.ty=.7;Object.assign(view,want);size();toast(dl?'Drag to frame your shot':'Drag to frame, then take a screenshot')}
 function closePhoto(){photo=false;$('#pm').hidden=true;$('#top').hidden=false;$('#sheet').hidden=mode=='drive';$('#hud').hidden=mode!='drive';V.snap=1;focus(FOCUS[mode=='dyno'?'dyno':tab]);size()}
 $('#snap').onclick=openPhoto;$('#here').onclick=openPhoto;$('#pback').onclick=closePhoto;$('#phead').onclick=()=>{lights=!lights;skin()};
 $('#save').onclick=()=>{R.render(scene,cam);canvas.toBlob(async b=>{try{await dl.save({filename:'bengkel-bebas.jpg',data:b});toast('Photo saved')}catch{toast('Photo not saved')}},'image/jpeg',.93)};
