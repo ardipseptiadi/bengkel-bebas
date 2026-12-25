@@ -63,7 +63,7 @@ export function buildRider(c, d, M) {
   torso.translate(hip.x, hip.y - 0.02, 0);
   add('jacket', [torso]);
   add('jeans', [ball(hip.x, hip.y - 0.02, 0, 0.125, 0.1, 0.155)]);
-  const h = along(1.32, 0, 0.03 + d.rider * 0.0012);
+  const h = along(1.23, 0, 0.03 + d.rider * 0.0012);
   add('jacket', [rod(along(0.98).toArray(), h.toArray(), 0.055, 0.05)]);
   add('helmet', [
     ball(h.x, h.y + 0.03, 0, 0.135, 0.14, 0.118),

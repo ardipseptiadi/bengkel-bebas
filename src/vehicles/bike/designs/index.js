@@ -15,6 +15,7 @@
 //   rider                  how far the rider leans forward, in degrees
 //   tail, plate            [x, y] of the tail light and the license plate
 //   pivot                  [x, y] of the swingarm pivot
+//   forkCover, chainCase    true for a painted fork and an enclosed chain
 //   exhaust                pipes: mat = finish of the stock one, path = header pipe points, can = [start, end] of the silencer, r = its thickness
 //   gears                  km/h at the redline in each gear; or cvt = top speed of an automatic
 //   lean, agility          how far (degrees) and how quickly it leans

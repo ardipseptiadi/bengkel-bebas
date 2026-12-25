@@ -1,12 +1,11 @@
 // Underbone: step-through frame, leg shields, long seat and a flat engine.
 import * as T from '../../../../vendor/three.module.min.js';
-import { ball, beam, grid, loft, pipe, rod } from '../../../lib/geometry.js';
-import { curve } from '../../../lib/geometry.js';
+import { ball, beam, curve, grid, loft, pipe, rod } from '../../../lib/geometry.js';
 import { dial } from '../body/controls.js';
 import { underboneEngine } from '../body/engine.js';
 
 function body(t) {
-  const { put, c } = t;
+  const { put, c, front } = t;
   underboneEngine(t);
   // frame, seen when the panels are off
   put('body', 'gloss', beam([0.33, 0.8], [0.03, 0.53], 0.055, 0.055));
@@ -55,9 +54,9 @@ function body(t) {
       ),
       'bars',
     );
-  put('lights', 'chrome', ball(0.462, 0.972, 0, 0.036, 0.05, 0.092), 'bars');
-  put('lights', 'lens', ball(0.468, 0.972, 0, 0.036, 0.043, 0.083), 'bars');
-  put('lights', 'beam', ball(0.482, 0.972, 0, 0.026, 0.024, 0.04), 'bars');
+  put('lights', 'lens', ball(0.45, 0.968, 0, 0.05, 0.043, 0.112), 'bars');
+  put('lights', 'beam', ball(0.482, 0.97, 0, 0.026, 0.026, 0.055), 'bars');
+  for (const s of [1, -1]) put('lights', 'amber', ball(0.42, 0.962, s * 0.095, 0.045, 0.03, 0.035), 'bars');
   dial(put, 0.262, 1.035, 0, 0.05, 'bars');
   // rear fender
   put(
@@ -88,6 +87,23 @@ function body(t) {
       0.0095,
     ),
   ); // grab rail
+  if (c.fender == 'stock') {
+    const y = front.R * 2; // follows the wheel size
+    put(
+      'body',
+      'body',
+      loft(
+        [
+          [0.58, y + 0.005, y + 0.035, 0.05],
+          [0.75, y - 0.03, y + 0.022, 0.056],
+          [0.9, y - 0.085, y - 0.035, 0.045],
+          [1, y - 0.13, y - 0.115, 0.012],
+        ],
+        { n: 2.6, round: [0.3, 0.1] },
+      ),
+      'fork',
+    );
+  }
   if (c.cover == 'naked') {
     put(
       'body',
@@ -139,10 +155,11 @@ function body(t) {
         [-0.72, 0.625, 0.75, 0.1],
         [-0.5, 0.535, 0.75, 0.13],
         [-0.25, 0.46, 0.725, 0.137],
-        [-0.06, 0.45, 0.65, 0.115],
-        [0.04, 0.48, 0.58, 0.075],
+        [-0.06, 0.43, 0.63, 0.12],
+        [0.08, 0.42, 0.61, 0.115],
+        [0.22, 0.44, 0.66, 0.1],
       ],
-      { n: 2.8, round: [0.1, 0.2], belly: 0.62 },
+      { n: 2.8, round: [0.1, 0.1], belly: 0.62 },
     ),
   );
   for (const s of [1, -1]) {
@@ -162,25 +179,33 @@ function body(t) {
   }
 }
 
-// Leg shield: one wing each side, swept back from the nose.
+// Leg shield: one deep wing each side, swept back from the nose. a = bottom to top, b = middle to outer edge.
 const REACH = curve([
-    [0, 0.09],
-    [0.25, 0.165],
-    [0.6, 0.185],
-    [0.85, 0.15],
-    [1, 0.075],
+    [0, 0.1],
+    [0.25, 0.15],
+    [0.6, 0.175],
+    [0.85, 0.13],
+    [1, 0.07],
   ]),
   FRONT = curve([
-    [0, 0.27],
-    [0.3, 0.36],
+    [0, 0.24],
+    [0.2, 0.31],
+    [0.45, 0.39],
     [0.7, 0.43],
-    [1, 0.425],
+    [1, 0.42],
+  ]),
+  SWEEP = curve([
+    [0, 0.07],
+    [0.3, 0.2],
+    [0.55, 0.26],
+    [0.8, 0.19],
+    [1, 0.1],
   ]);
 const wing = (a, b, s, out = 0) =>
   new T.Vector3(
-    FRONT(a) - 0.055 * b - 0.13 * b * b + out,
-    0.3 + 0.55 * a - 0.035 * b * a,
-    s * (0.05 + REACH(a) * b),
+    FRONT(a) - SWEEP(a) * b ** 1.7 + out,
+    0.24 + 0.63 * a - 0.03 * b * a,
+    s * (0.04 + REACH(a) * b ** 0.75),
   );
 function shield(put, s) {
   put(
@@ -203,7 +228,8 @@ export default {
   name: 'Bebek 125',
   blurb: 'Everyday underbone',
   era: 'Underbone',
-  def: { paint: '#b3121d', finish: 'metal', c2: '#111315', livery: 4 },
+  def: { paint: '#101f4a', finish: 'metal', c2: '#1f9d55', livery: 3, springCol: '#f0b323' },
+  forkCover: true,
   icon: 'M9 17L14 13L45 14L50 20L58 19L66 9L64 5L69 4L75 9L78 18L71 28L60 31L36 31L30 24Z',
   body,
   lamp: [0.5, 0.97, 0],
@@ -224,14 +250,14 @@ export default {
   pivot: [-0.1, 0.36],
   shockTop: [-0.44, 0.67],
   engine: [0.05, 0.35],
-  fender: { a0: 0.35, a1: 2.75, w: 0.045, deep: 0.045 },
+  fender: { a0: 1.2, a1: 2.75, w: 0.045, deep: 0.045 },
   saddle: [
     [
       [-0.8, 0.742, 0.8, 0.09],
-      [-0.6, 0.735, 0.808, 0.125],
-      [-0.42, 0.72, 0.785, 0.13],
-      [-0.2, 0.7, 0.775, 0.125],
-      [-0.03, 0.635, 0.7, 0.085],
+      [-0.6, 0.735, 0.825, 0.125],
+      [-0.42, 0.72, 0.805, 0.135],
+      [-0.2, 0.7, 0.8, 0.13],
+      [-0.02, 0.62, 0.71, 0.085],
     ],
   ],
   tail: [-0.885, 0.72],
@@ -254,7 +280,7 @@ export default {
           [-0.82, 0.33, 0.17],
         ],
       ],
-      r: 0.036,
+      r: 0.043,
     },
     sport: {
       can: [
@@ -297,7 +323,7 @@ export default {
   lean: 44,
   agility: 5.2,
   voice: 44,
-  mid: 0.6,
+  mid: 0.62,
   eng: {
     stock: [9.8, 5000, 9000],
     bore: [13.2, 5000, 9200],
