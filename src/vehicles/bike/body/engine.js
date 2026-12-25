@@ -23,7 +23,7 @@ export function underboneEngine({ put, d }) {
   cylinder(put, x + 0.1, y + 0.02, 0.12, 0.2, 0.125);
   for (const [s, r, mat] of [
     [1, 0.075, 'engine'],
-    [-1, 0.07, 'dark'],
+    [-1, 0.085, 'engine'],
   ]) {
     put('power', mat, cyl(x - 0.03, y - 0.005, s * 0.11, r, r + 0.012, 0.03, 'z', false, 36));
     put('power', 'chrome', cyl(x - 0.03, y - 0.005, s * 0.127, 0.022, 0.022, 0.006, 'z'));

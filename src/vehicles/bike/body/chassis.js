@@ -12,6 +12,7 @@ export function fork({ c, d, put, front, dy }) {
     at = (k, forward = 0) => [hx + dx * k + forward, top[1] + drop * k], // along the fork, 0 = top, 1 = axle
     z = discZ(front.w) + 0.03,
     sides = d.scooterFork ? [] : [1, -1];
+  const covered = d.forkCover && c.cover == 'full'; // the front cover hides the top
   const thick = d.usdFork ? 0.027 : 0.017;
   for (const s of sides) {
     const zs = s * z,
@@ -21,9 +22,9 @@ export function fork({ c, d, put, front, dy }) {
       put('stance', 'chrome', rod(p(0.6), p(0.92), 0.02), 'fork');
       put('stance', 'dark', rod(p(0.88), p(1.04), 0.026, 0.024), 'fork');
     } else {
-      put('stance', 'fork', rod(p(0.05), p(0.6), thick), 'fork');
+      put('stance', 'fork', rod(p(covered ? 0.38 : 0.05), p(0.6), thick), 'fork');
       put('stance', 'engine', rod(p(0.52), p(1.03), 0.024, 0.026), 'fork');
-      if (d.forkCover && c.cover == 'full') put('body', 'body', rod(p(0.03), p(0.55), 0.034, 0.03), 'fork');
+      if (covered) put('body', 'trim', rod(p(0.38), p(0.6), 0.03, 0.028), 'fork');
       else put('stance', 'seam', rod(p(0.5), p(0.54), 0.026), 'fork');
     }
   }
@@ -45,9 +46,9 @@ export function fork({ c, d, put, front, dy }) {
       'fork',
     );
   } else {
-    for (const k of d.forkCover && c.cover == 'full' ? [0.02] : [0.02, 0.27])
+    for (const k of covered ? [] : [0.02, 0.27])
       put('stance', 'dark', beam(at(k, -0.035), at(k, 0.02), 0.03, z * 2 + 0.05), 'fork');
-    put('stance', 'dark', rod([...at(-0.05), 0], [...at(0.3), 0], 0.022), 'fork');
+    put('stance', 'dark', rod([...at(covered ? 0.1 : -0.05), 0], [...at(0.3), 0], 0.022), 'fork');
   }
   put('stance', 'chrome', cyl(d.axf, front.R, 0, 0.011, 0.011, z * 2 + 0.07, 'z'), 'fork');
   // calipers behind the fork leg
@@ -59,7 +60,7 @@ export function fork({ c, d, put, front, dy }) {
     g.translate(d.axf + cos(a) * r, front.R + sin(a) * r, s * (discZ(front.w) + 0.004));
     put('power', c.brake == 'stock' ? 'dark' : 'cal', g, 'fork');
   }
-  if (c.fender != 'none') {
+  if (c.fender != 'none' && !(d.fender.own && c.fender == 'stock')) {
     const short = c.fender == 'short',
       f = d.fender;
     put(
@@ -168,7 +169,7 @@ export function rearEnd({ c, d, put, rear, ax, dy }) {
     front = [px + 0.09, pivot[1] - 0.005],
     R = 0.078;
   if (d.chainCase)
-    put('body', 'engine', beam([front[0], front[1]], [ax, rear.R], 0.12, 0.03, -z - 0.004), 'chassis');
+    put('body', 'engine', beam([front[0], front[1]], [ax, rear.R], 0.09, 0.03, -z - 0.004), 'chassis');
   else {
     put('power', 'disc', cyl(ax, rear.R, cz, R, R, 0.006, 'z', false, 36), 'chassis');
     for (const s of [1, -1])

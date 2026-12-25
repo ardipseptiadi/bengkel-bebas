@@ -27,7 +27,7 @@ const KINDS = {
     ...bikePerformance,
     designs: BIKES,
     fields: words(
-      'name blurb era icon body mass lamp tailX track front rear head grip seat pegs rider pivot saddle tail plate rack screen fender signalFront signalRear exhaust lean agility voice mid',
+      'name blurb era icon body mass lamp tailX track front rear head grip seat pegs rider pivot saddle tail plate rack screen fender signalFront signalRear exhaust stickers lean agility voice mid',
     ),
   },
 };
