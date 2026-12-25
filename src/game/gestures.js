@@ -32,7 +32,7 @@ canvas.addEventListener('pointermove', (e) => {
   if (pts.size == 2) {
     const [a, b] = [...pts.values()],
       q = hypot(a[0] - b[0], a[1] - b[1]);
-    if (pinch) want.d = clamp((want.d * pinch) / q, 0.4, 1.7);
+    if (pinch) want.d = clamp((want.d * pinch) / q, ...app.kind.ui.zoom);
     pinch = q;
   } else if (app.mode == 'drive' && !app.photo) {
     orbitDrag.turn(-dx * 0.008);
@@ -53,7 +53,7 @@ canvas.addEventListener(
   'wheel',
   (e) => {
     e.preventDefault();
-    want.d = clamp(want.d * (1 + e.deltaY * 0.001), 0.4, 1.7);
+    want.d = clamp(want.d * (1 + e.deltaY * 0.001), ...app.kind.ui.zoom);
     app.dirty = 3;
   },
   { passive: false },

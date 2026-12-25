@@ -1,7 +1,6 @@
 // Renderer, camera, garage, and the rig that carries the vehicle with its shadow, underglow and light beam.
 import * as T from '../../vendor/three.module.min.js';
 import { $ } from '../lib/util.js';
-import { materials } from '../vehicles/car/index.js';
 import { blob, radial } from '../world/props.js';
 import { garage, garageEnv } from '../world/garage.js';
 import { lotEnv } from '../world/lot.js';
@@ -19,7 +18,6 @@ const garageLight = garageEnv(renderer),
   lotLight = lotEnv(renderer);
 export const garageScene = garage();
 scene.add(garageScene);
-export const carMaterials = materials();
 export const rig = new T.Group();
 scene.add(rig);
 

@@ -33,8 +33,7 @@ export async function setMode(mode) {
   $('#sheet').hidden = driving;
   $('#undo').hidden = driving;
   $$('#modes button').forEach((b) => b.setAttribute('aria-pressed', b.dataset.m == mode));
-  app.model.userData.shell.rotation.set(0, 0, 0);
-  app.model.userData.wheels.forEach((w) => (w.steer.rotation.y = 0));
+  app.kind.rest(app.model);
   if (driving) enterLot();
   else {
     leaveLot();

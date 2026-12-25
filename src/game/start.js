@@ -1,6 +1,7 @@
 // Starts the game and runs the frame loop. Loaded by main.js once the fonts are ready.
 import { $ } from '../lib/util.js';
 import * as cars from '../vehicles/car/index.js';
+import { KINDS, repair } from '../vehicles/index.js';
 import { app } from './app.js';
 import { orbit, view, want } from './camera.js';
 import { drive, car as V } from './drive/index.js';
@@ -47,7 +48,7 @@ export async function start() {
   hot?.ready?.((d) => {
     if (d?.cfg) {
       app.tab = d.tab || app.tab;
-      restore(cars.repair(d.cfg));
+      restore(repair(d.cfg));
       drawWorkshop();
     }
   });
@@ -79,6 +80,8 @@ export async function start() {
       cfg: () => app.cfg,
       info: renderer.info,
       app,
+      KINDS,
+      CARS: cars.DESIGNS,
       ...cars,
     };
   requestAnimationFrame(loop);

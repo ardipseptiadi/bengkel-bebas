@@ -17,17 +17,34 @@ const TINT = {
 
 export const roofColor = (c) => (c.roof == 'body' ? c.paint : c.roof == 'c2' ? c.c2 : c.roof);
 
+// Gives a paint material one of the finishes above.
+export function paintFinish(m, finish) {
+  const pearl = finish == 'pearl';
+  Object.assign(m, FINISH[finish], {
+    clearcoat: finish == 'matte' ? 0 : 1,
+    iridescence: pearl ? 1 : 0,
+    iridescenceIOR: 1.7,
+    iridescenceThicknessRange: [180, 420],
+  });
+  m.needsUpdate = true;
+}
+// Dark and white rims look painted, the rest metal.
+const WHITE = new T.Color('#f2f2ee');
+export function rimFinish(m) {
+  const flat = m.color.getHSL({}).l < 0.25 || m.color.equals(WHITE);
+  m.metalness = flat ? 0.25 : 0.85;
+  m.roughness = flat ? 0.3 : 0.22;
+}
+export function setPlate(M, text) {
+  if (M.plateText == text) return;
+  M.plateText = text;
+  M.plate.map?.dispose();
+  M.plate.map = plateTexture(text || ' ');
+  M.plate.needsUpdate = true;
+}
+
 export function applyColors(M, c) {
-  const pearl = c.finish == 'pearl';
-  for (const m of [M.body, M.roof, M.cap]) {
-    Object.assign(m, FINISH[c.finish], {
-      clearcoat: c.finish == 'matte' ? 0 : 1,
-      iridescence: pearl ? 1 : 0,
-      iridescenceIOR: 1.7,
-      iridescenceThicknessRange: [180, 420],
-    });
-    m.needsUpdate = true;
-  }
+  for (const m of [M.body, M.roof, M.cap]) paintFinish(m, c.finish);
   M.body.color.set(c.paint);
   M.roof.color.set(roofColor(c));
   M.cap.color.copy(M.roof.color);
@@ -37,9 +54,7 @@ export function applyColors(M, c) {
   M.glass.opacity = TINT[c.tint].opacity;
   M.glass.metalness = c.tint == 'blue' ? 0.9 : 0.3;
   M.rim.color.set(c.rimCol);
-  const flat = M.rim.color.getHSL({}).l < 0.25 || c.rimCol == '#f2f2ee'; // dark and white rims look painted, the rest metal
-  M.rim.metalness = flat ? 0.25 : 0.85;
-  M.rim.roughness = flat ? 0.3 : 0.22;
+  rimFinish(M.rim);
   if (c.lipCol == 'same') {
     M.lip.color.copy(M.rim.color);
     M.lip.metalness = M.rim.metalness;
@@ -52,12 +67,7 @@ export function applyColors(M, c) {
   M.cal.color.set(c.cal);
   M.beam.color.set(c.headCol);
   M.beam.emissive.set(c.headCol);
-  if (M.plateText != c.plate) {
-    M.plateText = c.plate;
-    M.plate.map?.dispose();
-    M.plate.map = plateTexture(c.plate || ' ');
-    M.plate.needsUpdate = true;
-  }
+  setPlate(M, c.plate);
 }
 
 function plateTexture(t) {

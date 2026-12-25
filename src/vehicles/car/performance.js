@@ -1,6 +1,7 @@
 // Turns a build into figures: engine curves, weight and grip. Change the balance of the game here.
+import { peaks, piston } from '../engine.js';
 import { CARS } from './designs/index.js';
-const { min, max } = Math;
+const { max } = Math;
 
 // extra kg
 const MASS = {
@@ -27,7 +28,6 @@ export function engine(c) {
   const car = CARS[c.car],
     ev = car.ev;
   if (ev) c = { ...c, turbo: 'none', exhaust: 'stock' };
-  // The curves are written for a 6300 rpm engine; k0 stretches them to this one.
   const k0 = 6300 / car.eng.stock[2];
   let [T, pk, red] = car.eng[c.engine],
     lo = 1,
@@ -48,45 +48,21 @@ export function engine(c) {
     lo *= 0.95;
   }
   const motor = (r) => (r <= pk ? T : ((T * pk) / r) * (1 - 0.12 * max(0, (r - pk) / (red - pk))));
-  const piston = (r) => {
-    const a = r < pk ? 1 - 0.2 * (((pk - r) * k0) / 2700) ** 2 : 1 - 0.115 * (((r - pk) * k0) / 1800) ** 2,
-      k = min(1, max(0, (r - 1500) / (red - 1500)));
-    return max(0, T * a * (lo + (hi - lo) * k));
-  };
   const s = (x) => 1 / (1 + Math.exp(-x));
   const boost = {
     none: () => 0,
     small: (r) => 0.42 * s((r - 2300) / 300) * (1 - 0.22 * max(0, (r - 4500) / 2500)),
     big: (r) => 0.95 * s((r - 4050) / 330) - 0.05,
   }[c.turbo];
-  const na = ev ? motor : piston,
+  const na = ev ? motor : piston({ T, pk, red, k0, lo, hi }),
     mul = (r) => boost(r * k0);
   return { na, mul, red, tq: (r) => na(r) * (1 + mul(r)), lag: c.turbo == 'big' ? 1.1 : 0.35 };
 }
-
-// Power in PS from torque in Nm at rpm.
-export const ps = (torque, rpm) => (torque * rpm) / 7023;
 
 // P, Q = peak power (PS) and torque (Nm); Pr, Qr = their rpm; m = kg; mu = grip; e = engine
 export function specs(c) {
   const e = engine(c),
     car = CARS[c.car];
-  let P = 0,
-    Pr = 0,
-    Q = 0,
-    Qr = 0;
-  for (let r = 1500; r <= e.red; r += 50) {
-    const t = e.tq(r),
-      p = ps(t, r);
-    if (p > P) {
-      P = p;
-      Pr = r;
-    }
-    if (t > Q) {
-      Q = t;
-      Qr = r;
-    }
-  }
   const m =
     car.mass +
     (c.rimSize - 15) * 5 +
@@ -106,5 +82,5 @@ export function specs(c) {
     0.0045 * max(0, c.camber - 2.5) ** 1.6 -
     (c.profile == 'slim' ? 0.06 : 0) -
     c.ride * 0.0002;
-  return { P, Pr, Q, Qr, m, mu, e };
+  return { ...peaks(e), m, mu, e };
 }

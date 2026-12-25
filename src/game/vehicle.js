@@ -1,40 +1,37 @@
 // The player's vehicle: builds the model from app.cfg, applies changes, and keeps the undo history.
 import { $ } from '../lib/util.js';
 import { store } from '../lib/store.js';
-import {
-  CARS,
-  LIVE_KEYS,
-  applyColors,
-  buildCar,
-  clearance,
-  disposeCar,
-  specs,
-  stance,
-} from '../vehicles/car/index.js';
+import { DESIGNS } from '../vehicles/index.js';
 import { app } from './app.js';
-import { carMaterials as M, flares, garageScene, glow, rig, shadow, spot } from './scene.js';
+import { flares, garageScene, glow, rig, shadow, spot } from './scene.js';
 const { max } = Math;
+
+// One set of materials for each kind of vehicle, made when first needed.
+const sets = {};
+const materials = () => (sets[app.kind.id] ??= app.kind.materials());
 
 // Colours and light states.
 export function skin() {
   const c = app.cfg,
     on = app.lights ? 1 : 0,
-    driving = app.mode == 'drive';
-  applyColors(M, c);
+    driving = app.mode == 'drive',
+    M = materials();
+  app.kind.applyColors(M, c);
   M.beam.emissiveIntensity = on * (driving ? 5 : 1.6);
   M.drl.emissiveIntensity = on * 2;
   brakeLights(false);
   spot.color.set(c.headCol);
   spot.intensity = driving && on ? 170 : 0;
-  flares.forEach((f) => {
+  flares.forEach((f, i) => {
     f.material.color.set(c.headCol);
-    f.visible = driving && !!on;
+    f.visible = driving && !!on && (i == 0 || f.position.z != 0); // a motorcycle has one
   });
   glow.visible = c.glow != 'off' && !!on;
   if (glow.visible) glow.material.color.set(c.glow).multiplyScalar(driving ? 1.3 : 1.1);
   app.dirty = 3;
 }
 export function brakeLights(braking) {
+  const M = materials();
   M.tailLed.emissiveIntensity = (app.lights ? (app.mode == 'drive' ? 2 : 2.5) : 0.1) + (braking ? 5 : 0);
   M.tail.emissiveIntensity = (app.lights ? 0.45 : 0) + (braking ? 1.5 : 0);
 }
@@ -42,14 +39,17 @@ export function brakeLights(braking) {
 // Builds a new 3D model. Needed when a part changes shape.
 export function rebuild() {
   if (app.model) {
+    rig.add(spot, spot.target, ...flares); // rescue the lights from the old model
     rig.remove(app.model);
-    disposeCar(app.model);
+    app.model.traverse((o) => o.geometry?.dispose());
   }
-  const d = (app.design = CARS[app.cfg.car]),
+  const d = (app.design = DESIGNS[app.cfg.car]),
     [x, y, z] = d.lamp;
-  app.model = buildCar(app.cfg, M);
+  app.model = app.kind.build(app.cfg, materials());
   rig.add(app.model);
-  // fit the lights and ground shadow to this car
+  // the headlight beam leans along with a motorcycle
+  app.model.userData.mount?.add(spot, spot.target, ...flares);
+  // fit the lights and ground shadow to this vehicle
   spot.position.set(x - 0.2, y + 0.1, 0);
   flares.forEach((f, i) => f.position.set(x + 0.03, y, z * (i ? -1 : 1)));
   const length = (x - d.tailX) / 4.25;
@@ -63,17 +63,18 @@ export function rebuild() {
 
 // Updates stance, figures and colours without a new model.
 export function pose() {
-  stance(app.model, app.cfg);
-  app.specs = specs(app.cfg);
+  app.kind.stance(app.model, app.cfg);
+  app.specs = app.kind.specs(app.cfg);
   skin();
   showStats();
 }
 
 function showStats() {
-  const s = app.specs;
+  const s = app.specs,
+    { ui, clearance } = app.kind;
   $('#stats').innerHTML = [
-    [Math.round(s.P), 'PS'],
-    [Math.round(s.Q), 'Nm'],
+    [s.P.toFixed(s.P < 50 ? ui.decimals : 0), 'PS'],
+    [s.Q.toFixed(s.Q < 50 ? ui.decimals : 0), 'Nm'],
     [Math.round(s.m), 'kg'],
     [max(0, clearance(app.cfg)), 'mm ground'],
   ]
@@ -95,9 +96,10 @@ export function change(options, source = '') {
   }
   lastTime = now;
   lastSource = source;
-  Object.assign(app.cfg, options);
+  if (options.car && options.car != app.cfg.car) app.cfg = { ...options };
+  else Object.assign(app.cfg, options);
   store.set('car', app.cfg);
-  if (Object.keys(options).every((k) => LIVE_KEYS.has(k))) pose();
+  if (Object.keys(options).every((k) => app.kind.LIVE_KEYS.has(k))) pose();
   else rebuild();
   $('#undo').disabled = false;
 }

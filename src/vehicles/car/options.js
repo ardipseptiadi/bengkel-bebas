@@ -62,13 +62,6 @@ export const DEFAULTS = {
 // A car as it left the factory.
 export const factory = (id) => ({ ...DEFAULTS, ...CARS[id].def, car: id });
 
-// Fills gaps in a build from storage, and replaces a car that no longer exists.
-export function repair(c) {
-  c = { ...DEFAULTS, ...c };
-  if (!CARS[c.car]) c.car = DEFAULT_CAR;
-  return c;
-}
-
 const PAINTS = [
   '#f4f4f0',
   '#d5d8da',
@@ -86,7 +79,7 @@ const PAINTS = [
   '#d9c7a3',
 ];
 export const TABS = [
-  { id: 'cars', name: 'Cars', view: [0.75, 0.2, 1, 0, 0.75] },
+  { id: 'cars', name: 'Vehicles', view: [0.75, 0.2, 1, 0, 0.75] },
   { id: 'pre', name: 'Styles', view: [0.75, 0.25, 1, 0, 0.75] },
   {
     id: 'wheels',

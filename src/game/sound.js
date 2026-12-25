@@ -63,7 +63,9 @@ export function sing(rpm, load, boost = 0, skid = 0, scrape = 0) {
   const t = ac.currentTime,
     v = (app.muted ? 0 : 1) * (app.design.ev ? 0.4 : 1),
     ex = { stock: 0.5, sport: 0.8, full: 1 }[app.cfg.exhaust];
-  snd.o.forEach((o) => o.o.frequency.setTargetAtTime((rpm / (app.design.ev ? 16 : 30)) * o.m, t, 0.03));
+  snd.o.forEach((o) =>
+    o.o.frequency.setTargetAtTime((rpm / (app.design.voice ?? (app.design.ev ? 16 : 30))) * o.m, t, 0.03),
+  );
   snd.f.frequency.setTargetAtTime(260 + rpm * 0.16 + load * 1300 * ex, t, 0.05);
   snd.g.gain.setTargetAtTime(v * (rpm ? (0.035 + 0.075 * load) * ex + 0.01 : 0), t, 0.05);
   snd.tb.g.gain.setTargetAtTime(v * boost * 0.035, t, 0.08);

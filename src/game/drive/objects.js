@@ -1,14 +1,6 @@
 // Things standing in the lot: parked cars, poles and cones.
 import * as T from '../../../vendor/three.module.min.js';
-import {
-  DEFAULTS,
-  PRESETS,
-  buildCar,
-  factory,
-  materials,
-  roofColor,
-  stance,
-} from '../../vehicles/car/index.js';
+import * as car from '../../vehicles/car/index.js';
 import { LOT, cone } from '../../world/lot.js';
 import { shadow } from '../scene.js';
 const { PI, sin, cos, max, min, hypot, atan2, abs } = Math;
@@ -43,7 +35,7 @@ export function addObjects(lot) {
 
   for (const [x, z, facing, id, style] of PARKED) {
     const c = {
-      ...(style ? { ...DEFAULTS, ...PRESETS.find((p) => p.name == style).build } : factory(id)),
+      ...(style ? { ...car.DEFAULTS, ...car.PRESETS.find((p) => p.name == style).build } : car.factory(id)),
       car: id,
       lite: true,
     };
@@ -61,9 +53,9 @@ export function addObjects(lot) {
 }
 
 function parkedCar(c) {
-  const M = materials();
+  const M = car.materials();
   M.body.color.set(c.paint);
-  M.roof.color.set(roofColor(c));
+  M.roof.color.set(car.roofColor(c));
   M.cap.color.copy(M.roof.color);
   M.rim.color.set(c.rimCol);
   M.U.c2.value.set(c.c2);
@@ -76,8 +68,8 @@ function parkedCar(c) {
   M.tailLed.emissiveIntensity = 0.1;
   M.tail.emissiveIntensity = 0.12;
   M.plate.color.set('#ddd');
-  const model = buildCar(c, M);
-  stance(model, c);
+  const model = car.build(c, M);
+  car.stance(model, c);
   const s = new T.Mesh(shadow.geometry, shadow.material);
   s.rotation.copy(shadow.rotation);
   s.position.y = 0.012;
@@ -93,14 +85,14 @@ export function resetCones() {
   }
 }
 
-// Knocks over cones near (x, z), hit at world speed (wx, wz).
-export function hitCones(x, z, wx, wz) {
+// Knocks over cones within reach of (x, z), hit at world speed (wx, wz).
+export function hitCones(x, z, wx, wz, reach) {
   for (const k of cones) {
     const dx = k.x - x,
       dz = k.z - z,
       d = hypot(dx, dz),
       v = hypot(wx, wz);
-    if (d >= 1.05 || k.y >= 0.6 || v <= 0.4) continue;
+    if (d >= reach || k.y >= 0.6 || v <= 0.4) continue;
     k.vx = wx * 0.9 + (dx / d) * v * 0.4;
     k.vz = wz * 0.9 + (dz / d) * v * 0.4;
     k.vy = 1.2 + v * 0.16;

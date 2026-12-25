@@ -1,6 +1,5 @@
 // Photo mode.
 import { $ } from '../lib/util.js';
-import { DYNO_VIEW, TABS } from '../vehicles/car/index.js';
 import { app } from './app.js';
 import { focus, resize, view, want } from './camera.js';
 import { canvas, render } from './scene.js';
@@ -31,16 +30,18 @@ window.claude
   .catch(() => {});
 
 // Camera view for the current mode and tab.
-export const currentView = () => (app.mode == 'dyno' ? DYNO_VIEW : TABS.find((t) => t.id == app.tab).view);
+export const currentView = () =>
+  app.mode == 'dyno' ? app.kind.DYNO_VIEW : app.kind.TABS.find((t) => t.id == app.tab).view;
 
 export function openPhoto() {
+  const { near, far, y } = app.kind.ui.photo;
   app.photo = true;
   hush();
   releaseTouch();
   $('#top').hidden = $('#sheet').hidden = $('#hud').hidden = true;
   $('#pm').hidden = false;
   $('#save').hidden = !saver;
-  Object.assign(want, { az: 0.7, el: 0.14, d: innerWidth > innerHeight ? 1.35 : 1.05, tx: 0, ty: 0.7 });
+  Object.assign(want, { az: 0.7, el: 0.14, d: innerWidth > innerHeight ? far : near, tx: 0, ty: y });
   Object.assign(view, want);
   resize();
   toast(saver ? 'Drag to frame your shot' : 'Drag to frame, then take a screenshot');

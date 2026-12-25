@@ -3,7 +3,7 @@ import * as T from '../../../vendor/three.module.min.js';
 import { clamp, lerp } from '../../lib/util.js';
 import { app } from '../app.js';
 import { camera } from '../scene.js';
-import { car as V, speed } from './physics.js';
+import { car as V, speed } from './motion.js';
 const { PI, sin, cos, min, atan2 } = Math;
 
 const BUMPER = 2;
@@ -42,10 +42,12 @@ export function chase(dt) {
     const front = app.design.lamp[0] + 0.3;
     camera.position.set(V.x + c * front, 0.62, V.z - s * front);
     camera.lookAt(V.x + c * 10, 0.7, V.z - s * 10);
+    if (V.lean) camera.rotateZ(-V.lean * 0.6);
     return;
   }
-  const dist = (shot ? 9 : innerWidth < innerHeight ? 6.9 : 6) + speed() * 0.05,
-    height = shot ? 3.3 : 2.15;
+  const C = app.kind.ui.camera,
+    dist = (shot ? C.far : innerWidth < innerHeight ? C.portrait : C.near) + speed() * 0.05,
+    height = shot ? C.farHeight : C.height;
   const drift = V.vx > 3 ? clamp(atan2(V.vy, V.vx), -0.7, 0.7) * 0.45 : 0,
     a = V.yaw - drift + around; // look into the slide
   target.set(V.x + cos(a) * dist, height, V.z - sin(a) * dist);
@@ -55,5 +57,5 @@ export function chase(dt) {
   }
   place.lerp(target, 1 - Math.exp(-dt * 9));
   camera.position.copy(place);
-  camera.lookAt(V.x + c * 1.1 * -cos(around), 0.95, V.z + s * 1.1 * cos(around));
+  camera.lookAt(V.x + c * C.ahead * -cos(around), C.lookAt, V.z + s * C.ahead * cos(around));
 }

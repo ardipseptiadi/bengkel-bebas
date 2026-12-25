@@ -2,6 +2,7 @@
 // Points on a surface are addressed as (u,t): see designs/index.js for the convention.
 // Car space: +x forward, +y up, +z right side.
 import * as T from '../../../vendor/three.module.min.js';
+import { curve as crv } from '../../lib/geometry.js';
 import { lerp } from '../../lib/util.js';
 import { CARS, DEFAULT_CAR } from './designs/index.js';
 const { PI, sin, cos, min, max, abs, hypot } = Math;
@@ -12,31 +13,6 @@ export let LOW, TOP; // surfaces (u,t) => point: lower body, and glasshouse
 export let belt, roofY; // x => height of the beltline, and of the roof
 export let AXF, AXR, ARCHY, ARCHR; // front and rear axle x, wheel arch centre height and radius
 
-function crv(p) {
-  // smooth curve through sorted [x,y] points
-  const n = p.length,
-    m = p.map((q, i) => {
-      const a = p[max(0, i - 1)],
-        b = p[min(n - 1, i + 1)];
-      return (b[1] - a[1]) / (b[0] - a[0]);
-    });
-  return (x) => {
-    if (x <= p[0][0]) return p[0][1];
-    if (x >= p[n - 1][0]) return p[n - 1][1];
-    let i = 0;
-    while (x > p[i + 1][0]) i++;
-    const h = p[i + 1][0] - p[i][0],
-      s = (x - p[i][0]) / h,
-      s2 = s * s,
-      s3 = s2 * s;
-    return (
-      (2 * s3 - 3 * s2 + 1) * p[i][1] +
-      (s3 - 2 * s2 + s) * h * m[i] +
-      (3 * s2 - 2 * s3) * p[i + 1][1] +
-      (s3 - s2) * h * m[i + 1]
-    );
-  };
-}
 function ring(u, o) {
   let k, a;
   if (u < 0.2) {
